@@ -36,6 +36,20 @@ class Book {
     );
   }
 
+  /// Mirrors the field names expected by [Book.fromJson] so it can be reused
+  /// when reading persisted favorites back from storage.
+  Map<String, dynamic> toJson() {
+    return {
+      'key': key,
+      'title': title,
+      'author_name': authorNames,
+      'first_publish_year': firstPublishYear,
+      'cover_i': coverId,
+      'publisher': publishers,
+      'language': languages,
+    };
+  }
+
   String get authorsLabel =>
       authorNames.isEmpty ? 'Autor desconhecido' : authorNames.join(', ');
 

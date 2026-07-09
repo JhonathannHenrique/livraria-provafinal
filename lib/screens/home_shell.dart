@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/favorites_controller.dart';
 import 'favorites_screen.dart';
 import 'search_screen.dart';
 
@@ -13,16 +14,29 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _currentIndex = 0;
+  final _favoritesController = FavoritesController();
 
-  static const _screens = [
-    SearchScreen(),
-    FavoritesScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _favoritesController.load();
+  }
+
+  @override
+  void dispose() {
+    _favoritesController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      SearchScreen(favoritesController: _favoritesController),
+      FavoritesScreen(favoritesController: _favoritesController),
+    ];
+
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: IndexedStack(index: _currentIndex, children: screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),

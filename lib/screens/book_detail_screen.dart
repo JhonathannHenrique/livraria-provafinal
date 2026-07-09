@@ -1,17 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../models/book.dart';
+import '../services/favorites_controller.dart';
 import '../widgets/book_cover.dart';
 
 class BookDetailScreen extends StatelessWidget {
   final Book book;
+  final FavoritesController favoritesController;
 
-  const BookDetailScreen({super.key, required this.book});
+  const BookDetailScreen({
+    super.key,
+    required this.book,
+    required this.favoritesController,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          ListenableBuilder(
+            listenable: favoritesController,
+            builder: (context, _) {
+              final isFavorite = favoritesController.isFavorite(book.key);
+              return IconButton(
+                icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+                tooltip:
+                    isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+                onPressed: () => favoritesController.toggle(book),
+              );
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

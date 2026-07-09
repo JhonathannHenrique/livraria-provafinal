@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../models/book.dart';
 import '../services/book_service.dart';
-import '../widgets/book_cover.dart';
+import '../services/favorites_controller.dart';
+import '../widgets/book_list_tile.dart';
 import 'book_detail_screen.dart';
 
 enum _SearchStatus { idle, loading, success, empty, error }
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final FavoritesController favoritesController;
+
+  const SearchScreen({super.key, required this.favoritesController});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -58,6 +61,17 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  void _openDetails(Book book) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BookDetailScreen(
+          book: book,
+          favoritesController: widget.favoritesController,
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -83,6 +97,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ? null
                     : IconButton(
                         icon: const Icon(Icons.close),
+                        tooltip: 'Limpar busca',
                         onPressed: _clearSearch,
                       ),
                 border: OutlineInputBorder(
@@ -102,14 +117,14 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildBody() {
     switch (_status) {
       case _SearchStatus.idle:
-        return _MessageView(
+        return const _MessageView(
           icon: Icons.auto_stories_outlined,
           message: 'Busque por título, autor ou palavra-chave para começar.',
         );
       case _SearchStatus.loading:
         return const Center(child: CircularProgressIndicator());
       case _SearchStatus.empty:
-        return _MessageView(
+        return const _MessageView(
           icon: Icons.search_off_outlined,
           message: 'Nenhum livro encontrado para essa busca.',
         );
@@ -121,28 +136,22 @@ class _SearchScreenState extends State<SearchScreen> {
           onAction: () => _search(_controller.text),
         );
       case _SearchStatus.success:
-        return ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: _results.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final book = _results[index];
-            return Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(8),
-                leading: BookCover(imageUrl: book.coverUrlMedium),
-                title: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Text(
-                  '${book.authorsLabel}'
-                  '${book.firstPublishYear != null ? ' · ${book.firstPublishYear}' : ''}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => BookDetailScreen(book: book)),
-                ),
-              ),
+        return ListenableBuilder(
+          listenable: widget.favoritesController,
+          builder: (context, _) {
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _results.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final book = _results[index];
+                return BookListTile(
+                  book: book,
+                  isFavorite: widget.favoritesController.isFavorite(book.key),
+                  onTap: () => _openDetails(book),
+                  onFavoriteToggle: () => widget.favoritesController.toggle(book),
+                );
+              },
             );
           },
         );
