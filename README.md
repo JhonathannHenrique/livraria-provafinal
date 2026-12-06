@@ -1,130 +1,121 @@
 # Livraria — App de Busca e Organização de Livros
- 
-Aplicativo mobile desenvolvido em Flutter que permite pesquisar livros na API pública da
-[Open Library](https://openlibrary.org/developers/api), visualizar detalhes de cada obra e
-salvar favoritos localmente para consulta posterior, mesmo offline.
- 
+
+Aplicativo mobile em Flutter que pesquisa livros na API pública da [Open Library](https://openlibrary.org/developers/api), mostra os detalhes de cada obra e salva favoritos no próprio aparelho para consulta posterior, inclusive sem internet.
+
+Projeto acadêmico: **prova final** de desenvolvimento mobile do curso de Análise e Desenvolvimento de Sistemas.
+
 ## Dados acadêmicos
- 
-- **Curso:** `Analise e Desenvolvimento de Sistemas`
-- **Unidade curricular:** `SENAC - Joinville`
-- **Professor(a):** `Gabriel Caixeta`
-- **Data de entrega:** `08/07/2026`
- 
+
+- **Curso:** Análise e Desenvolvimento de Sistemas
+- **Instituição:** SENAC Joinville
+- **Professor:** Gabriel Caixeta
+- **Data de entrega:** 08/07/2026
+
 ## Integrantes
- 
+
 | Nome | GitHub |
 | --- | --- |
-| `Jhonathan Henrique Geronimo` | `github.com/JhonathannHenrique` |
-| `Jonathan Machado Mercurio` | `github.com/Jonathan02M` |
- 
-## Visão geral do projeto
- 
-O app tem três telas principais, conectadas por uma barra de navegação inferior e por
-navegação em pilha:
- 
+| Jhonathan Henrique Geronimo | [JhonathannHenrique](https://github.com/JhonathannHenrique) |
+| Jonathan Machado Mercurio | [Jonathan02M](https://github.com/Jonathan02M) |
+
+## Telas
+
+O app tem duas abas na barra de navegação inferior e uma tela de detalhes aberta por navegação em pilha:
+
 ```
-Buscar  ──(toca em um resultado)──▶  Detalhes do livro
-Favoritos ──(toca em um item)──▶  Detalhes do livro
+Buscar    ──(toca em um resultado)──▶  Detalhes do livro
+Favoritos ──(toca em um item)──────▶  Detalhes do livro
 ```
- 
-- **Buscar**: campo de busca por título, autor ou palavra-chave, consultando a API da Open
-  Library em tempo real.
-- **Detalhes**: capa em tamanho maior, título, autores, ano de publicação, editora e idioma.
-- **Favoritos**: lista dos livros marcados com o ícone de coração, com persistência local.
- 
-## Tecnologias utilizadas
- 
-- **[Flutter](Flutter - Build apps for any screen)** / **[Dart](Dart programming language)** — framework e linguagem
-  da aplicação.
-- **Material Design 3** (`useMaterial3: true`), com suporte a tema claro e escuro
-  (`ThemeMode.system`).
-- **[http](https://pub.dev/packages/http)** — requisições HTTP para a API pública da Open
-  Library.
-- **[shared_preferences](shared_preferences | Flutter package)** — persistência local
-  (key-value) da lista de livros favoritos, em formato JSON.
-- **Git e GitHub** — versionamento e histórico de contribuição da equipe.
- 
-## API pública utilizada
- 
-- **Busca:** `GET https://openlibrary.org/search.json?q=<termo>&fields=...&limit=20`
-- Campos consumidos: `key`, `title`, `author_name`, `first_publish_year`, `cover_i`,
-  `publisher`, `language`.
-- **Capas:** `https://covers.openlibrary.org/b/id/<cover_i>-M.jpg` (lista) e
-  `-L.jpg` (detalhes).
-- A comunicação trata erros de rede (sem internet, timeout), erros de servidor (status
-  diferente de 200) e respostas com JSON inválido, exibindo mensagens de erro amigáveis na
-  interface (ver `lib/services/book_service.dart`).
- 
-## Armazenamento local
- 
-Os favoritos são persistidos com `shared_preferences`:
- 
-- A lista de livros favoritos é serializada em JSON e salva sob uma única chave
-  (`favorite_books`).
-- Ao abrir o app, `FavoritesController.load()` lê e restaura a lista salva.
-- Cada favoritar/desfavoritar (`FavoritesController.toggle`) atualiza a interface
-  imediatamente e persiste a alteração em seguida.
-- Os dados sobrevivem ao fechamento e reabertura do app.
- 
-Implementação em `lib/services/favorites_controller.dart`.
- 
-## Funcionalidades principais
- 
-- Busca de livros por título, autor ou palavra-chave.
+
+| Tela | O que faz |
+| --- | --- |
+| **Buscar** | Campo de busca por título, autor ou palavra-chave. Mostra até 20 resultados com capa, título, autores e ano, e um coração para favoritar |
+| **Detalhes** | Capa em tamanho maior, título, autores, ano de publicação, editora e idioma; botão de favoritar na barra superior |
+| **Favoritos** | Lista dos livros marcados, do mais recente para o mais antigo. Remove pelo coração ou deslizando o item, com opção de desfazer |
+
+## Funcionalidades
+
+- Busca de livros por título, autor ou palavra-chave, ao confirmar no teclado.
 - Indicador de carregamento durante a busca.
-- Mensagens de feedback para busca sem resultados e para falhas de rede/servidor, com opção
-  de tentar novamente.
-- Botão para limpar a busca e reiniciar a consulta.
-- Tela de detalhes com capa, editora, ano e idioma.
-- Favoritar/desfavoritar a partir da busca ou da tela de detalhes.
-- Tela de favoritos com remoção por toque no coração ou por deslizar o item (swipe), com opção
-  de desfazer via `SnackBar`.
-- Persistência local dos favoritos entre execuções do app.
-- Navegação organizada por barra de navegação inferior (Buscar / Favoritos) e por pilha de
-  telas (Detalhes).
-- Suporte a tema claro e escuro (Material 3).
- 
+- Estados de tela distintos: inicial, carregando, sem resultados, erro e sucesso.
+- Mensagens amigáveis para falta de internet, tempo esgotado (15 segundos), erro do servidor e resposta inválida, com botão "Tentar novamente".
+- Botão para limpar a busca.
+- Favoritar e desfavoritar na busca ou nos detalhes, com a interface atualizada na hora em todas as telas.
+- Remoção nos favoritos por toque no coração ou por deslizar (swipe), com "Desfazer" na `SnackBar`.
+- Capas carregadas da rede com indicador de progresso e imagem substituta quando não há capa ou a imagem falha.
+- Favoritos salvos no aparelho, mantidos ao fechar e reabrir o app.
+- Tema claro e escuro conforme o sistema (Material 3).
+
+## Conceitos de Flutter praticados
+
+- **Requisições HTTP** com o pacote `http`, `Uri` com parâmetros de consulta e `timeout`.
+- **Tratamento de erros** com exceção própria (`BookServiceException`) para `SocketException`, `HttpException`, status diferente de 200 e JSON inválido.
+- **Modelo com serialização JSON** (`Book.fromJson` e `toJson`), reaproveitado para ler a API e para persistir os favoritos.
+- **Gerenciamento de estado** com `StatefulWidget`/`setState` na busca e um `ChangeNotifier` (`FavoritesController`) compartilhado entre as telas, ouvido com `ListenableBuilder`.
+- **Persistência local** com `shared_preferences`: a lista de favoritos é serializada em JSON e salva na chave `favorite_books`.
+- **Navegação** com `NavigationBar` + `IndexedStack` (as abas mantêm o estado) e `Navigator.push` para os detalhes.
+- **Widgets reutilizáveis:** `BookCover` e `BookListTile`, usados na busca e nos favoritos.
+- **Interações de lista:** `Dismissible` para deslizar e remover, `SnackBarAction` para desfazer.
+- **Teste de widget:** verifica que o app abre na busca e navega para os favoritos.
+
+## API utilizada
+
+- **Busca:** `GET https://openlibrary.org/search.json?q=<termo>&fields=key,title,author_name,first_publish_year,cover_i,publisher,language&limit=20`
+- **Capas:** `https://covers.openlibrary.org/b/id/<cover_i>-M.jpg` na lista e `-L.jpg` nos detalhes.
+
+Implementação em `lib/services/book_service.dart`.
+
 ## Estrutura do projeto
- 
+
 ```
 lib/
-├── main.dart                     # Ponto de entrada, tema e MaterialApp
+├── main.dart                     # Ponto de entrada, tema claro/escuro e MaterialApp
 ├── models/
-│   └── book.dart                 # Modelo Book (parsing e serialização JSON)
+│   └── book.dart                 # Modelo Book (leitura e serialização JSON)
 ├── services/
 │   ├── book_service.dart         # Cliente HTTP da API Open Library
 │   └── favorites_controller.dart # Estado e persistência dos favoritos
 ├── screens/
-│   ├── home_shell.dart           # Shell com bottom navigation
+│   ├── home_shell.dart           # Barra de navegação inferior (Buscar / Favoritos)
 │   ├── search_screen.dart        # Tela de busca
 │   ├── book_detail_screen.dart   # Tela de detalhes do livro
 │   └── favorites_screen.dart     # Tela de favoritos
 └── widgets/
-    ├── book_cover.dart           # Capa do livro com placeholder/loading
+    ├── book_cover.dart           # Capa com carregamento e imagem substituta
     └── book_list_tile.dart       # Card reutilizado na busca e nos favoritos
 ```
- 
-## Como instalar e rodar o app
- 
+
+## Tecnologias
+
+- [Flutter](https://flutter.dev/) e [Dart](https://dart.dev/) (SDK `^3.12.2`)
+- Material Design 3
+- [http](https://pub.dev/packages/http) para as requisições
+- [shared_preferences](https://pub.dev/packages/shared_preferences) para a persistência local
+
+## Como rodar
+
 1. Instale o [Flutter SDK](https://docs.flutter.dev/get-started/install).
-2. Clone o repositório.
-3. Acesse a pasta do projeto:
+2. Clone o repositório e entre na pasta:
+   ```bash
+   git clone https://github.com/JhonathannHenrique/livraria-provafinal.git
+   cd livraria-provafinal
    ```
-   cd livraria
-   ```
-4. Instale as dependências:
-   ```
+3. Instale as dependências:
+   ```bash
    flutter pub get
    ```
-5. Execute o app:
-   ```
+4. Execute o app num emulador ou aparelho:
+   ```bash
    flutter run
    ```
-   
-## Testes
- 
-```
+
+Para a análise estática e os testes:
+
+```bash
 flutter analyze
 flutter test
 ```
+
+---
+
+**Autor:** Jhonathan Henrique · [jhonathanhenrique.com.br](https://jhonathanhenrique.com.br) · [LinkedIn](https://www.linkedin.com/in/jhonathannhenrique/)
